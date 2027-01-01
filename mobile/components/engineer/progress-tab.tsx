@@ -23,7 +23,7 @@ import {
   View,
 } from 'react-native';
 
-import { API_BASE_URL } from '@/constants/config';
+import { ProgressPhoto } from '@/components/progress-photo';
 import { radius, spacing } from '@/constants/theme';
 import { useTheme } from '@/context/ThemeContext';
 import { api } from '@/services/api';
@@ -104,7 +104,7 @@ export function ProgressTab({
 
     const result = await ImagePicker.launchCameraAsync({
       mediaTypes: ['images'],
-      quality: 0.7,
+      quality: 0.35,
     });
 
     if (!result.canceled && result.assets[0]) {
@@ -122,7 +122,7 @@ export function ProgressTab({
 
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
-      quality: 0.7,
+      quality: 0.35,
     });
 
     if (!result.canceled && result.assets[0]) {
@@ -537,7 +537,6 @@ export function ProgressTab({
 
           {updates.length > 0 ? (
             updates.map((update) => {
-              const photoUrl = update.photoUrl ? `${API_BASE_URL}${update.photoUrl}` : null;
               return (
                 <View
                   key={update._id}
@@ -584,22 +583,19 @@ export function ProgressTab({
                     </Text>
                   ) : null}
 
-                  {photoUrl && (
-                    <Pressable onPress={() => setPreviewPhoto({ uri: photoUrl, title: update.title })}>
-                      <Image
-                        source={{ uri: photoUrl }}
-                        contentFit="cover"
-                        style={{
-                          width: '100%',
-                          height: 170,
-                          borderRadius: radius.md,
-                          marginTop: 4,
-                          borderWidth: 1,
-                          borderColor: theme.border,
-                        }}
-                      />
-                    </Pressable>
-                  )}
+                  <ProgressPhoto
+                    photoUrl={update.photoUrl}
+                    onPress={(resolvedUri) =>
+                      setPreviewPhoto({ uri: resolvedUri, title: update.title })
+                    }
+                    iconSize={26}
+                    style={{
+                      width: '100%',
+                      height: update.photoUrl ? 170 : 72,
+                      borderRadius: radius.md,
+                      marginTop: 4,
+                    }}
+                  />
                 </View>
               );
             })

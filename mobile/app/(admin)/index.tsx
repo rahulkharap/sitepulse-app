@@ -21,8 +21,8 @@ import {
   View,
 } from 'react-native';
 
+import { ProgressPhoto } from '@/components/progress-photo';
 import { SiteStatusBadge } from '@/components/status-badge';
-import { API_BASE_URL } from '@/constants/config';
 import { radius, spacing } from '@/constants/theme';
 import { useTheme } from '@/context/ThemeContext';
 import { api } from '@/services/api';
@@ -381,9 +381,6 @@ function SiteSnapshotCard({
   const { theme } = useTheme();
   const { site, attendanceToday, latestProgressUpdate, materials } = snapshot;
   const clampedProgress = Math.min(Math.max(site.overallProgress, 0), 100);
-  const fullPhotoUrl = latestProgressUpdate?.photoUrl
-    ? `${API_BASE_URL}${latestProgressUpdate.photoUrl}`
-    : null;
 
   return (
     <View
@@ -617,25 +614,16 @@ function SiteSnapshotCard({
             ) : null}
           </View>
 
-          {fullPhotoUrl && (
-            <Pressable
-              onPress={() => onOpenPhoto(fullPhotoUrl, latestProgressUpdate.title)}
-              accessibilityRole="button"
-              accessibilityLabel="Preview progress photo"
-            >
-              <Image
-                source={{ uri: fullPhotoUrl }}
-                contentFit="cover"
-                style={{
-                  width: 60,
-                  height: 60,
-                  borderRadius: radius.sm,
-                  borderWidth: 1,
-                  borderColor: theme.border,
-                }}
-              />
-            </Pressable>
-          )}
+          <ProgressPhoto
+            photoUrl={latestProgressUpdate.photoUrl}
+            onPress={(resolvedUri) => onOpenPhoto(resolvedUri, latestProgressUpdate.title)}
+            iconSize={20}
+            style={{
+              width: 60,
+              height: 60,
+              borderRadius: radius.sm,
+            }}
+          />
         </View>
       ) : (
         <View

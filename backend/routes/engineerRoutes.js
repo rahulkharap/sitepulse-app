@@ -8,7 +8,7 @@ const ProgressUpdate = require('../models/ProgressUpdate');
 const MaterialLog = require('../models/MaterialLog');
 const { protect, authorize } = require('../middleware/auth');
 const { getTodayDateString } = require('../utils/date');
-const { upload, removeUploadedFile } = require('../utils/upload');
+const { upload } = require('../utils/upload');
 
 const router = express.Router();
 
@@ -244,7 +244,6 @@ router.post(
       const { title, description, progressPercent } = req.body;
 
       if (!title || !String(title).trim()) {
-        removeUploadedFile(req.file && req.file.path);
         return res.status(400).json({
           success: false,
           message: 'Progress update title is required',
@@ -260,7 +259,6 @@ router.post(
         parsedProgress < 0 ||
         parsedProgress > 100
       ) {
-        removeUploadedFile(req.file && req.file.path);
         return res.status(400).json({
           success: false,
           message: 'progressPercent must be a number between 0 and 100',
@@ -268,7 +266,9 @@ router.post(
       }
 
       const today = getTodayDateString();
-      const photoUrl = req.file ? `/uploads/${req.file.filename}` : null;
+      const photoUrl = req.file
+        ? `data:${req.file.mimetype};base64,${req.file.buffer.toString('base64')}`
+        : null;
 
       const progressUpdate = await ProgressUpdate.create({
         site: req.site._id,
@@ -291,7 +291,6 @@ router.post(
         overallProgress: req.site.overallProgress,
       });
     } catch (error) {
-      removeUploadedFile(req.file && req.file.path);
       next(error);
     }
   }

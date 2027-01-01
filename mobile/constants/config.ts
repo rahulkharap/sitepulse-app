@@ -8,7 +8,7 @@
  *   in `mobile/.env` (find your IP with `ipconfig` on Windows or `ipconfig getifaddr en0` on macOS).
  *   Example: `EXPO_PUBLIC_API_URL=http://192.168.1.42:5000`
  */
-const rawBaseUrl = process.env.EXPO_PUBLIC_API_URL?.trim() || 'http://10.0.2.2:5000';
+const rawBaseUrl = process.env.EXPO_PUBLIC_API_URL?.trim() || 'https://sitepulse-backend-frw2.onrender.com';
 
 // Strip trailing slashes so endpoint paths always join cleanly
 export const API_BASE_URL = rawBaseUrl.replace(/\/+$/, '');
